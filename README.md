@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# alpineworks.io
 
-## Getting Started
+The website behind the `alpineworks.io` Go module namespace.
 
-First, run the development server:
+It does two jobs:
+
+1. **Vanity imports** — serves the `go-import` / `go-source` meta tags so
+   `go get alpineworks.io/<pkg>` resolves to the matching GitHub repo, then
+   redirects humans to [pkg.go.dev](https://pkg.go.dev/alpineworks.io).
+2. **A landing page** — a deliberately over-the-top, frontier-AI-startup
+   parody for what are, in reality, five earnest little MIT-licensed Go
+   packages. Pricing tiers for `go get`, a $0 funding round, the works.
+
+## Packages
+
+| Module | What it actually is |
+| --- | --- |
+| [`ootel`](https://github.com/alpineworks/ootel) | OpenTelemetry setup helpers for Go |
+| [`gomediamtx`](https://github.com/alpineworks/gomediamtx) | A Go client for the MediaMTX API |
+| [`go-litime-bluetooth`](https://github.com/alpineworks/go-litime-bluetooth) | Reads LiTime LiFePO₄ batteries over BLE |
+| [`rfc9457`](https://github.com/alpineworks/rfc9457) | Problem Details for HTTP APIs (RFC 9457) |
+| [`wsdot`](https://github.com/alpineworks/wsdot) | A Go client for the Washington State DOT API |
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+go get alpineworks.io/ootel
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- [Next.js](https://nextjs.org) (App Router) — statically exported (`output: "export"`)
+- [performative-ui](https://www.npmjs.com/package/performative-ui) — the parody
+  AI-startup component kit the landing page is built from, rethemed from its
+  default violet to a glacier/alpine palette via `--pui-*` token overrides
+- [Tailwind CSS](https://tailwindcss.com) for layout
+- Type via [next/font](https://nextjs.org/docs/app/building-your-application/optimizing/fonts):
+  JetBrains Mono (UI + import paths) and Instrument Serif (editorial lines)
+- [Bun](https://bun.sh) as the package manager / runtime
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Layout
 
-## Learn More
+```
+app/
+  page.tsx          # the landing page, composed from performative-ui
+  layout.tsx        # fonts + performative-ui/styles.css + globals
+  globals.css       # glacier retheme of the --pui-* tokens + page layout
+  <pkg>/page.tsx    # one vanity-import page per module (go-import meta tags)
+components/
+  go-vanity/        # the redirect-to-pkg.go.dev page
+lib/fonts.ts        # next/font faces
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Develop
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+bun install
+bun dev            # http://localhost:3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Build
 
-## Deploy on Vercel
+```bash
+bun run build      # static export to ./out
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pushing to `main` triggers [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml),
+which builds the static export and publishes it to GitHub Pages.
