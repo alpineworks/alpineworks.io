@@ -2,20 +2,425 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * alpineworks retheme of performative-ui.
+ * We keep the kit's components and structure, but swing every brand token from
+ * its default violet/pink AI-lab palette to a cold glacier/alpine identity:
+ * cool near-black surfaces, frost text, ice-cyan → dusk-indigo gradient.
+ * Terminal-native: the sans role is remapped to mono; serif is reserved for
+ * the ironic editorial lines.
+ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* fonts (remap the library roles onto our next/font faces) */
+  --pui-font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --pui-font-sans: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --pui-font-serif: var(--font-serif), ui-serif, Georgia, serif;
+
+  /* surfaces — cool near-black, a few degrees toward glacier blue */
+  --pui-bg: #070a10;
+  --pui-bg-elev: #0b0f18;
+  --pui-bg-soft: #111725;
+
+  /* text — frost */
+  --pui-fg: #e9f1fb;
+  --pui-fg-mute: #8ea1bd;
+  --pui-fg-dim: #4a5a76;
+
+  /* edges */
+  --pui-border: #1a2233;
+  --pui-border-bright: #2b3855;
+
+  /* brand gradient — glacier teal → sky → dusk indigo */
+  --pui-grad-from: #5eead4;
+  --pui-grad-mid: #38bdf8;
+  --pui-grad-to: #818cf8;
+
+  /* glow — ice, not violet */
+  --pui-glow: 0 0 24px rgba(56, 189, 248, 0.4);
+  --pui-glow-strong: 0 0 48px rgba(56, 189, 248, 0.5),
+    0 0 96px rgba(129, 140, 248, 0.25);
+
+  /* status / accents */
+  --pui-success: #34d399;
+
+  /* glass surfaces re-tinted cool */
+  --pui-glass: rgba(11, 15, 24, 0.85);
+  --pui-glass-soft: rgba(11, 15, 24, 0.55);
+  --pui-glass-deep: rgba(7, 10, 16, 0.78);
+
+  /* temperature slider ripple → cyan */
+  --pui-temp-ripple-from: 56, 189, 248;
+  --pui-temp-ripple-to: 129, 140, 248;
+  --pui-temp-ripple-bright: rgba(56, 189, 248, 0.9);
+  --pui-temp-violet: #38bdf8;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Base color lives on the root canvas only. body stays transparent so the
+ * fixed .page-bg (z-index:-1) is visible beneath the content. */
+html {
+  background: var(--pui-bg);
+}
+html,
+body {
+  padding: 0;
+  margin: 0;
+  color: var(--pui-fg);
+  font-family: var(--pui-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------------------------------------------------------------- *
+ * Page layout (alpineworks). Scoped to our own class names so the
+ * performative-ui component internals are never overridden.
+ * ---------------------------------------------------------------- */
+
+/* page-wide ambient background: fixed behind everything.
+ * A faint glacier grid for technical texture, with the drifting Aurora
+ * blobs layered over it for color. Sits above the base --pui-bg canvas
+ * but below all in-flow content. */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* faint glacier grid, masked so it never fights content at the edges */
+.page-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+      to right,
+      rgba(120, 160, 210, 0.05) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(120, 160, 210, 0.05) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 100% 75% at 50% 42%,
+    #000 45%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 100% 75% at 50% 42%,
+    #000 45%,
+    transparent 100%
+  );
+}
+
+/* section rhythm */
+.sec {
+  padding: clamp(56px, 9vw, 120px) 24px;
+}
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.wrap-narrow {
+  max-width: 720px;
+}
+.sec-eyebrow {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.sec-title {
+  margin: 0 auto clamp(32px, 5vw, 56px);
+  max-width: 18ch;
+  text-align: center;
+  font-family: var(--pui-font-sans);
+  font-weight: 800;
+  font-size: clamp(28px, 4.6vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--pui-fg);
+}
+.sec-title em {
+  font-family: var(--pui-font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.footnote {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--pui-fg-dim);
+}
+
+/* hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 24px 96px;
+  border-bottom: 1px solid var(--pui-border);
+}
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 880px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero-eyebrow {
+  margin-bottom: 30px;
+}
+.wordmark {
+  margin: 0;
+  font-family: var(--pui-font-sans);
+  font-weight: 800;
+  font-size: clamp(56px, 15vw, 200px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+.hero-serif {
+  margin: 22px 0 0;
+  font-family: var(--pui-font-serif);
+  font-style: italic;
+  font-size: clamp(21px, 3.2vw, 32px);
+  line-height: 1.25;
+  color: var(--pui-fg-mute);
+}
+.hero-serif.small {
+  font-size: clamp(17px, 2.4vw, 21px);
+  margin-top: 12px;
+}
+.hero-import {
+  margin: 20px 0 0;
+  font-size: clamp(15px, 2.3vw, 20px);
+  color: var(--pui-fg);
+  letter-spacing: -0.01em;
+}
+.hero-import .dim {
+  color: var(--pui-fg-dim);
+}
+.hero-cta {
+  width: 100%;
+  max-width: 580px;
+  margin: 40px auto 0;
+}
+.hero-actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+}
+.hero-status {
+  margin-top: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  color: var(--pui-fg-mute);
+}
+
+/* stats */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+.stat {
+  text-align: center;
+  padding: 8px;
+}
+.stat-num {
+  font-family: var(--pui-font-sans);
+  font-weight: 800;
+  font-size: clamp(30px, 5vw, 52px);
+  letter-spacing: -0.03em;
+  color: var(--pui-fg);
+}
+.stat-label {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--pui-fg-mute);
+}
+
+/* package cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+/* go get pill inside a card */
+.ggt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 14px 0 2px;
+  padding: 11px 13px;
+  border: 1px solid var(--pui-border);
+  border-radius: var(--pui-radius-sm);
+  background: var(--pui-bg);
+  font-family: var(--pui-font-mono);
+  font-size: 13px;
+  color: var(--pui-fg);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s var(--pui-ease), background 0.18s var(--pui-ease);
+}
+.ggt:hover {
+  border-color: var(--pui-border-bright);
+  background: var(--pui-bg-elev);
+}
+.ggt-prompt {
+  color: var(--pui-grad-mid);
+}
+.ggt-cmd {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ggt-hint {
+  font-size: 11px;
+  color: var(--pui-fg-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* pricing */
+.pricing {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* waitlist */
+.waitlist {
+  text-align: center;
+}
+.waitlist .sec-title {
+  margin-bottom: 6px;
+}
+.community {
+  margin-top: 34px;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 860px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 16px;
+  }
+  .pricing {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------------------------------------------------------- *
+ * Retheme patch: a handful of performative-ui components bake the
+ * raw violet(#7c3aed)/pink(#ec4899) literals into their rules instead
+ * of reading --pui-grad-*. Re-tint just those to glacier sky/indigo.
+ * ---------------------------------------------------------------- */
+.pui-glass-card__icon {
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.28),
+    rgba(129, 140, 248, 0.16)
+  );
+}
+.pui-price--featured {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0.08),
+    var(--pui-bg-elev)
+  );
+  box-shadow: 0 0 80px rgba(56, 189, 248, 0.2);
+}
+.pui-tok-key {
+  color: #7dd3fc;
+}
+.pui-sticky-banner {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0.1),
+    rgba(129, 140, 248, 0.1),
+    rgba(34, 211, 238, 0.1)
+  );
+}
+.pui-community:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+}
+.pui-ide {
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(56, 189, 248, 0.18);
+}
+.pui-bubble--ai {
+  border-color: rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 32px rgba(56, 189, 248, 0.18);
+}
+.pui-fab-popover {
+  box-shadow: var(--pui-shadow-deep), 0 0 60px rgba(56, 189, 248, 0.22);
+}
+.pui-prompt,
+.pui-promptbox {
+  box-shadow: var(--pui-shadow-card), 0 0 0 1px rgba(56, 189, 248, 0.2),
+    0 0 32px rgba(56, 189, 248, 0.12);
+}
+.pui-promptbox__menu {
+  box-shadow: var(--pui-shadow-deep), 0 0 0 1px rgba(56, 189, 248, 0.12);
+}
+.pui-promptbox__menu-item:hover {
+  background: rgba(56, 189, 248, 0.14);
+}
+.pui-promptbox__menu-item--active {
+  background: linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0.18),
+    rgba(129, 140, 248, 0.06)
+  );
+}
+.pui-promptbox__menu-item--active:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0.24),
+    rgba(129, 140, 248, 0.1)
+  );
+}
+.pui-promptbox__send:hover {
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+}
+.pui-ba__panel--after {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 60px rgba(56, 189, 248, 0.2);
+  background: linear-gradient(
+    180deg,
+    rgba(56, 189, 248, 0.06),
+    var(--pui-bg-elev)
+  );
+}
+.pui-popover {
+  box-shadow: var(--pui-shadow-deep), 0 0 0 1px rgba(56, 189, 248, 0.2),
+    0 0 60px rgba(56, 189, 248, 0.18);
 }
