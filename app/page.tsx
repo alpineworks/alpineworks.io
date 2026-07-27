@@ -68,6 +68,12 @@ const PACKAGES: {
       "Reads LiTime LiFePO₄ cells over BLE. Edge inference — literally at the edge of the garage.",
   },
   {
+    name: "go-victron-ble",
+    glyph: "✷",
+    tagline:
+      "Decrypts Victron solar telemetry straight out of the air. No pairing, no handshake — a genuinely passive income stream.",
+  },
+  {
     name: "rfc9457",
     glyph: "⌘",
     tagline:
