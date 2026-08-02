@@ -5,9 +5,10 @@ export function generateMetadata(): Metadata {
   const repoName = "firewx";
 
   // firewx is a multi-module repository: the root module and the fwi, nfdrs and
-  // fetch submodules all live in this one repo. The go-import prefix is the
-  // repository root (alpineworks.io/firewx), so the go command resolves any
-  // submodule or subpackage back to this repository by walking up the path.
+  // fetch submodules all live in this one repo. This page serves the root module
+  // and its subpackages (for example simple). Each separate submodule has its
+  // own page under this path, because the go command does not fall through a 404
+  // to the parent path for a separate module.
   return {
     title: `${repoName} - AlpineWorks`,
     other: {
