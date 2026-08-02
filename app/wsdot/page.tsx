@@ -8,7 +8,7 @@ export function generateMetadata(): Metadata {
     title: `${repoName} - AlpineWorks`,
     other: {
       "go-import": `alpineworks.io/${repoName} git https://github.com/alpineworks/${repoName}`,
-      "go-source": `alpineworks.io/${repoName} https://github.com/alpineworks/${repoName} https://github.com/alpineworks/${repoName}/tree/master{/dir} https://github.com/alpineworks/${repoName}/blob/master{/dir}/{file}#L{line}`,
+      "go-source": `alpineworks.io/${repoName} https://github.com/alpineworks/${repoName} https://github.com/alpineworks/${repoName}/tree/main{/dir} https://github.com/alpineworks/${repoName}/blob/main{/dir}/{file}#L{line}`,
     },
   };
 }
